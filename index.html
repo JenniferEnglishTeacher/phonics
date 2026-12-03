@@ -64,6 +64,16 @@
         <div class="learn-tools">
           <label class="toggle"><input type="checkbox" id="optBlank"> Hide the word in sentences</label>
           <label class="toggle"><input type="checkbox" id="optChinese" checked> Show Chinese</label>
+          <label class="toggle"><input type="checkbox" id="optHover" checked> 🖱️ 滑鼠移到單字／句子就朗讀（先點一下頁面）</label>
+          <label class="toggle level-pick">單字範圍
+            <select id="levelFilter">
+              <option value="all">全部 All</option>
+              <option value="1200">基本1200字</option>
+              <option value="800">進階800字</option>
+              <option value="other">其他 Other</option>
+            </select>
+          </label>
+          <span class="legend"><span class="chip c1200">基本1200字</span><span class="chip c800">進階800字</span><span class="chip cother">其他</span></span>
         </div>
         <ol id="wordList" class="word-list"></ol>
       </section>
@@ -115,6 +125,7 @@
   </div>
 
   <script src="phonics-data.js"></script>
+  <script src="phonics-2000.js"></script>
   <script src="word-pictures.js"></script>
   <script src="games.js"></script>
   <script src="app.js"></script>

@@ -334,3 +334,24 @@ h1, h2, h3 { font-family: var(--display); margin: 0; line-height: 1.1; }
 .game-grid.small .game-card b { font-size: 17px; }
 .word-row[data-note="ㄡ"] .hl { color: #2f6fde; }
 .word-row[data-note="ㄠ"] .pos + .pos, .word-row[data-note="ㄡ"] .pos + .pos { font-size: 16px; background: #fff1c2; color: var(--ink); }
+
+/* 2000-word levels, left speaker buttons, hover reading */
+.say-line { display: flex; align-items: flex-start; gap: 8px; }
+.say { flex: none; font-size: 18px; width: 40px; height: 40px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+.word-main .say { margin-top: 0; }
+.sent-block .say { width: 36px; height: 36px; font-size: 16px; margin-top: 1px; }
+[data-hover] { cursor: default; border-radius: 8px; transition: background .15s; }
+[data-hover]:hover { background: #fff6cc; }
+[data-hover].reading { background: #ffe98a; }
+.word-row.lv-1200 { background: #eaf4ff; border-color: #b8d6f6; }
+.word-row.lv-800 { background: #fff2dc; border-color: #f0cb8c; }
+.lv-tag { font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 6px; background: #fff; border: 1px solid var(--line); color: var(--muted); }
+.lv-1200 .lv-tag { color: #1f5fa8; border-color: #b8d6f6; }
+.lv-800 .lv-tag { color: #a3620b; border-color: #f0cb8c; }
+.level-pick select { font: inherit; font-size: 15px; padding: 4px 8px; border-radius: 8px; border: 2px solid var(--line); background: var(--paper); }
+.legend { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.chip { font-size: 13px; padding: 3px 10px; border-radius: 999px; border: 2px solid var(--line); background: var(--paper); }
+.chip.c1200 { background: #eaf4ff; border-color: #b8d6f6; }
+.chip.c800 { background: #fff2dc; border-color: #f0cb8c; }
+.word-row { grid-template-columns: 34px 104px minmax(190px, 260px) minmax(0, 1fr) auto; }
+@media (max-width: 1100px) { .word-row { grid-template-columns: 88px minmax(0, 1fr) auto; } }

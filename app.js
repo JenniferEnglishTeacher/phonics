@@ -1,6 +1,24 @@
 /* Jennifer Phonics — main app */
 const NEW_RULE_IDS = new Set(["ai-ay","ee-ea","oa-ow","ie-igh","ue-ew-ui","y-long-i","y-long-e","oo-long","oo-short","ea-short","ur-er","ore-oar","air-are","ear-eer","war-wor","fl-blend","gl-blend","dr-blend","fr-blend","gr-blend","tr-blend","tw-blend","spr-spl-blend","str-blend","qu-squ","thr-shr-blend","final-blends","ck","tch","x-ks","floss","all","mb-silent-b","gn-silent-g","gh","le-ending","ed-ending","tion","ow-two-sounds"]);
 const PRACTICE_MODES = ["spell", "shuffle", "fill", "speak"];
+
+/* ---------- 國中小基礎1200字 / 進階800字 + Schwa rules (phonics-2000.js) ---------- */
+const wordKey = w => String(w).replace(/[㄀-ㄯ]/g, "").replace(/\(.*?\)/g, "").replace(/\bmodal\b/, "").trim().toLowerCase();
+(function mergeWordLists() {
+  if (typeof PHONICS_2000 === "undefined") return;
+  const D = PHONICS_2000;
+  const make = k => ({ ...D.bank[k], level: D.levels[k] || "" });
+  for (const r of PHONICS_RULES) {
+    r.marks = D.marks[r.id] || {};
+    for (const it of r.items) { const lv = D.levels[wordKey(it.word)]; if (lv) it.level = lv; }
+    for (const k of D.adds[r.id] || []) if (D.bank[k]) r.items.push(make(k));
+  }
+  for (const s of D.schwa) {
+    PHONICS_RULES.push({ id: s.id, title: s.title, sourceHeading: s.sourceHeading, group: s.group, hl: null, schwa: true, marks: s.marks, items: s.keys.filter(k => D.bank[k]).map(make) });
+    NEW_RULE_IDS.add(s.id);
+  }
+})();
+const LEVEL_NAME = { "1200": "基本1200", "800": "進階800" };
 const PER_TICKET = 5;
 
 const $ = s => document.querySelector(s);
@@ -10,6 +28,7 @@ const els = {
   readAllBtn: $("#readAllBtn"), prevRule: $("#prevRule"), nextRule: $("#nextRule"),
   tabs: $("#modeTabs"), wordList: $("#wordList"), optBlank: $("#optBlank"), optChinese: $("#optChinese"),
   panelLearn: $("#panel-learn"), panelPractice: $("#panel-practice"), panelGames: $("#panel-games"),
+  optHover: $("#optHover"), levelFilter: $("#levelFilter"),
   practiceCard: $("#practiceCard"), practiceHint: $("#practiceHint"), progressDots: $("#progressDots"),
   gameGrid: $("#gameGrid"), optFreePlay: $("#optFreePlay"),
   starCount: $("#starCount"), ticketCount: $("#ticketCount"),
@@ -28,6 +47,8 @@ const state = {
   stars: store.get("stars", 0),
   tickets: store.get("tickets", 0),
   streak: 0, // correct answers toward next ticket
+  level: store.get("level", "all"),
+  hoverRead: store.get("hoverRead", true),
   queue: [], qIndex: 0, current: null, answered: false,
   reading: false
 };
@@ -51,10 +72,17 @@ function picClass(p) { const n = [...new Intl.Segmenter(undefined, { granularity
 function picHtml(item, extra = "") { const p = pictureFor(item); return `<div class="pic ${picClass(p)} ${extra}" aria-hidden="true">${p}</div>`; }
 function soundNote(word) { const m = String(word).match(/[㄀-ㄯ]+/); return m ? m[0] : ""; }
 
+/* level filter: all / 1200 / 800 / other */
+function levelItems(r) {
+  const f = state.level;
+  if (!f || f === "all") return r.items;
+  const list = r.items.filter(i => (i.level || "other") === f);
+  return list.length ? list : r.items;
+}
 /* items usable for spelling: single plain words */
 function spellItems(r) {
   const seen = new Set();
-  return r.items.filter(i => {
+  return levelItems(r).filter(i => {
     const w = cleanWord(i.word);
     if (!/^[A-Za-z]{2,12}$/.test(w) || seen.has(w.toLowerCase())) return false;
     seen.add(w.toLowerCase()); return true;
@@ -64,6 +92,13 @@ function ruleRegex(r, flags = "gi") { try { return r.hl ? new RegExp(r.hl, flags
 
 function highlight(word, r) {
   const w = String(word);
+  const mk = r.marks && r.marks[w.toLowerCase().trim()];
+  if (mk && mk.every(([a, b]) => b <= w.length)) {
+    const sorted = [...mk].sort((x, y) => x[0] - y[0]);
+    let out = "", last = 0;
+    for (const [a, b] of sorted) { if (a < last) continue; out += esc(w.slice(last, a)) + `<span class="hl">${esc(w.slice(a, b))}</span>`; last = b; }
+    return out + esc(w.slice(last));
+  }
   if (r.magic) {
     const m = w.match(new RegExp(`${r.magic}([^aeiou\\s])e(?=s?$|s?\\b)`, "i"));
     if (m) {
@@ -82,9 +117,10 @@ function highlight(word, r) {
   return out + esc(w.slice(last));
 }
 
-function sentenceFull(item) { return (item.sentence || "").replace(/_{2,}/, cleanWord(item.answer || item.word)); }
+const fixBlank = s => String(s || "").replace(/([A-Za-z,.!?])(_{2,})/g, "$1 $2");
+function sentenceFull(item) { return fixBlank(item.sentence).replace(/_{2,}/, cleanWord(item.answer || item.word)); }
 function sentenceHtml(item, blank) {
-  const s = item.sentence || "";
+  const s = fixBlank(item.sentence);
   const parts = s.split(/_{2,}/);
   if (parts.length < 2) return esc(s);
   const fill = blank ? `<span class="blank">&nbsp;</span>` : `<span class="target">${esc(cleanWord(item.answer || item.word))}</span>`;
@@ -184,7 +220,8 @@ function renderTitle() {
   const r = rule();
   els.ruleGroup.textContent = r.group;
   els.ruleTitle.textContent = r.title;
-  els.ruleSub.textContent = `${r.sourceHeading !== r.title ? r.sourceHeading + " · " : ""}${r.items.length} words`;
+  const n1 = r.items.filter(i => i.level === "1200").length, n8 = r.items.filter(i => i.level === "800").length;
+  els.ruleSub.textContent = `${r.sourceHeading !== r.title ? r.sourceHeading + " · " : ""}${r.items.length} words` + (n1 || n8 ? ` · 基本1200: ${n1} · 進階800: ${n8}` : "");
   document.title = `${r.title} · Jennifer Phonics`;
 }
 
@@ -192,24 +229,25 @@ function renderTitle() {
 function renderLearn() {
   const r = rule(), blank = els.optBlank.checked;
   els.wordList.classList.toggle("hide-zh", !els.optChinese.checked);
-  els.wordList.innerHTML = r.items.map((it, n) => {
+  const shownItems = levelItems(r);
+  els.wordList.innerHTML = shownItems.map(it => {
+    const n = r.items.indexOf(it);
     const note = soundNote(it.word);
     const shown = it.word.replace(/[㄀-ㄯ]+/g, "").trim();
-    return `<li class="word-row" data-i="${n}" data-note="${note}">
-      <div class="num">${n + 1}</div>
+    const lv = it.level ? `<span class="lv-tag">${LEVEL_NAME[it.level]}</span>` : "";
+    return `<li class="word-row${it.level ? " lv-" + it.level : ""}" data-i="${n}" data-note="${note}">
+      <div class="num">${shownItems.indexOf(it) + 1}</div>
       ${picHtml(it)}
       <div class="word-main">
-        <div class="word">${highlight(shown, r)}</div>
-        <div class="meta"><span class="pos">${esc(it.pos || "")}</span>${note ? `<span class="pos">${note}</span>` : ""}<span class="zh">${esc(it.definition || "")}</span></div>
+        <div class="say-line"><button class="say" data-act="word" aria-label="Play the word" title="Play the word">🔊</button><div class="word" data-hover="word">${highlight(shown, r)}</div></div>
+        <div class="meta"><span class="pos">${esc(it.pos || "")}</span>${note ? `<span class="pos">${note}</span>` : ""}<span class="zh">${esc(it.definition || "")}</span>${lv}</div>
       </div>
       <div class="sent-block">
-        <div class="sentence">${sentenceHtml(it, blank)}</div>
+        <div class="say-line"><button class="say" data-act="sent" aria-label="Play the sentence" title="Play the sentence">🔊</button><div class="sentence" data-hover="sent">${sentenceHtml(it, blank)}</div></div>
         <div class="translation">${esc(it.translation || "")}</div>
         <div class="speak-result"></div>
       </div>
       <div class="row-actions">
-        <button data-act="word">🔊 Word</button>
-        <button data-act="sent">🔊 Sentence</button>
         <button data-act="speak">🎤 Speak</button>
       </div>
     </li>`;
@@ -232,6 +270,31 @@ els.wordList.addEventListener("click", async e => {
       beep(ok ? "good" : "bad");
     } catch (err) { out.className = "speak-result bad"; out.textContent = "Microphone not available. Allow mic access and try again."; }
   }
+});
+/* mouse over a word or a sentence reads it aloud (touch screens use the 🔊 buttons) */
+let hoverTimer = null, hoverEl = null;
+els.wordList.addEventListener("pointerover", e => {
+  if (e.pointerType !== "mouse" || !state.hoverRead || state.reading) return;
+  const t = e.target.closest("[data-hover]");
+  if (!t || t === hoverEl) return;
+  hoverEl = t; clearTimeout(hoverTimer);
+  hoverTimer = setTimeout(() => {
+    const row = t.closest(".word-row"), it = rule().items[+row.dataset.i];
+    t.classList.add("reading");
+    speak(t.dataset.hover === "word" ? cleanWord(it.word) : sentenceFull(it)).then(() => t.classList.remove("reading"));
+  }, 220);
+});
+els.wordList.addEventListener("pointerout", e => {
+  const t = e.target.closest("[data-hover]");
+  if (!t || t.contains(e.relatedTarget)) return;
+  if (t === hoverEl) { clearTimeout(hoverTimer); hoverEl = null; }
+});
+els.optHover.checked = state.hoverRead;
+els.optHover.addEventListener("change", () => { state.hoverRead = els.optHover.checked; store.set("hoverRead", state.hoverRead); });
+els.levelFilter.value = state.level;
+els.levelFilter.addEventListener("change", () => {
+  state.level = els.levelFilter.value; store.set("level", state.level);
+  if (state.mode === "learn") renderLearn(); else if (PRACTICE_MODES.includes(state.mode)) startPractice();
 });
 els.optBlank.addEventListener("change", renderLearn);
 els.optChinese.addEventListener("change", () => els.wordList.classList.toggle("hide-zh", !els.optChinese.checked));
@@ -293,7 +356,7 @@ const HINTS = {
 };
 function startPractice() {
   const r = rule();
-  const pool = state.mode === "fill" ? r.items.filter(i => /_{2,}/.test(i.sentence || "")) : state.mode === "speak" ? r.items : spellItems(r);
+  const pool = state.mode === "fill" ? levelItems(r).filter(i => /_{2,}/.test(i.sentence || "")) : state.mode === "speak" ? levelItems(r) : spellItems(r);
   state.queue = shuffle(pool); state.qIndex = 0;
   els.practiceHint.textContent = HINTS[state.mode];
   renderDots(); nextQuestion();
@@ -430,7 +493,7 @@ function gameContext() {
     if (o.id === r.id) continue;
     for (const i of spellItems(o)) {
       const w = cleanWord(i.word), lw = w.toLowerCase();
-      if (seen.has(lw) || targetSet.has(lw) || (re && re.test(w))) continue;
+      if (seen.has(lw) || targetSet.has(lw) || (r.marks && r.marks[lw]) || (re && re.test(w))) continue;
       if (r.magic && new RegExp(`${r.magic}[^aeiou]e`, "i").test(w)) continue;
       seen.add(lw); distract.push({ word: w, pic: pictureFor(i) });
     }
