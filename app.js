@@ -205,6 +205,7 @@ function selectRule(id, push = true) {
   renderSidebar(); renderTitle();
   if (state.mode === "learn") renderLearn();
   else if (PRACTICE_MODES.includes(state.mode)) startPractice();
+  else if (state.mode === "book") renderBook();
   else renderGames();
   document.querySelector(".lesson").scrollIntoView({ block: "start" });
   window.scrollTo({ top: 0 });
@@ -248,6 +249,7 @@ function renderLearn() {
         <div class="speak-result"></div>
       </div>
       <div class="row-actions">
+        <label class="pick"><input type="checkbox" data-pick="1"${inBook(it) ? " checked" : ""}> ⭐ 單字本</label>
         <button data-act="speak">🎤 Speak</button>
       </div>
     </li>`;
@@ -325,8 +327,10 @@ function setMode(mode) {
   els.panelLearn.hidden = mode !== "learn";
   els.panelPractice.hidden = !PRACTICE_MODES.includes(mode);
   els.panelGames.hidden = mode !== "games";
+  $("#panel-book").hidden = mode !== "book";
   if (mode === "learn") renderLearn();
   else if (mode === "games") renderGames();
+  else if (mode === "book") renderBook();
   else startPractice();
 }
 els.tabs.addEventListener("click", e => { const b = e.target.closest("button"); if (b) setMode(b.dataset.mode); });

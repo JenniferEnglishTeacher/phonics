@@ -24,6 +24,7 @@
         <span>⭐ <b id="starCount">0</b></span>
         <span>🎟️ <b id="ticketCount">0</b></span>
       </div>
+      <button id="bookBtn" class="book-btn" type="button" title="我的單字本">📒 <b id="bookCount">0</b></button>
       <a class="header-link" href="tif-and-cole.html">My View K5 Tif and Cole</a>
     </div>
   </header>
@@ -58,6 +59,7 @@
         <button role="tab" data-mode="fill">✏️ Fill the Blank</button>
         <button role="tab" data-mode="speak">🎤 Speak</button>
         <button role="tab" data-mode="games">🎮 Bonus Games</button>
+        <button role="tab" data-mode="book">📒 我的單字本</button>
       </nav>
 
       <section id="panel-learn" class="panel">
@@ -73,6 +75,7 @@
               <option value="other">其他 Other</option>
             </select>
           </label>
+          <span class="pick-all"><button type="button" id="pickAll" class="ghost">⭐ 本頁全部加入單字本</button><button type="button" id="unpickAll" class="ghost">取消本頁</button></span>
           <span class="legend"><span class="chip c1200">基本1200字</span><span class="chip c800">進階800字</span><span class="chip cother">其他</span></span>
         </div>
         <ol id="wordList" class="word-list"></ol>
@@ -85,6 +88,8 @@
         </div>
         <div id="practiceCard" class="practice-card"></div>
       </section>
+
+      <section id="panel-book" class="panel" hidden></section>
 
       <section id="panel-games" class="panel" hidden>
         <p class="games-intro">Every <b>5 correct answers</b> in Spell, Shuffle, Fill or Speak earns a 🎟️ ticket for a 1-minute bonus game.</p>
@@ -128,6 +133,7 @@
   <script src="phonics-2000.js"></script>
   <script src="word-pictures.js"></script>
   <script src="games.js"></script>
+  <script src="book.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
