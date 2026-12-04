@@ -375,3 +375,5 @@ h1, h2, h3 { font-family: var(--display); margin: 0; line-height: 1.1; }
 .wrong-table { margin: 10px auto; border-collapse: collapse; font-size: 18px; }
 .wrong-table th, .wrong-table td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; }
 .wrong-table s { color: var(--bad); }
+.pick-all .pk1200 { background: #eaf4ff; border-color: #b8d6f6; }
+.pick-all .pk800 { background: #fff2dc; border-color: #f0cb8c; }

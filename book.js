@@ -170,14 +170,18 @@ document.addEventListener("DOMContentLoaded", () => {
     if (cb.checked) bookAdd(it); else bookRemove(bookKey(it));
     bookCommit();
   });
-  const pickPage = on => {
+  const pickPage = (on, level) => {
     list.querySelectorAll(".word-row").forEach(row => {
-      const it = rule().items[+row.dataset.i]; if (on) bookAdd(it); else bookRemove(bookKey(it));
+      const it = rule().items[+row.dataset.i];
+      if (level && it.level !== level) return;
+      if (on) bookAdd(it); else bookRemove(bookKey(it));
       const cb = row.querySelector("[data-pick]"); if (cb) cb.checked = on;
     });
     bookCommit();
   };
   document.querySelector("#pickAll").addEventListener("click", () => pickPage(true));
+  document.querySelector("#pick1200").addEventListener("click", () => pickPage(true, "1200"));
+  document.querySelector("#pick800").addEventListener("click", () => pickPage(true, "800"));
   document.querySelector("#unpickAll").addEventListener("click", () => pickPage(false));
   document.querySelector("#bookBtn").addEventListener("click", () => { test.on = false; setMode("book"); });
   document.querySelector("#panel-book").addEventListener("click", e => {
