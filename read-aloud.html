@@ -25,6 +25,13 @@
   <main class="ra-page">
     <nav id="passageTabs" class="ra-tabs" aria-label="Passages"></nav>
 
+    <div id="myStories" class="ra-mine">
+      <label class="ra-open">📂 Open my stories 開啟我的課文<input type="file" id="storyFile" accept=".json,application/json"></label>
+      <button type="button" id="removeStories" class="ghost" hidden>移除我的課文</button>
+      <span class="muted">課文只存在這台裝置，不會上傳到網路。</span>
+      <p id="storyNote" class="ra-score try" role="status"></p>
+    </div>
+
     <section class="ra-card">
       <div class="ra-title">
         <div>
