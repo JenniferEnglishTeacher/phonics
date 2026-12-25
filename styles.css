@@ -53,6 +53,7 @@ h1, h2, h3 { font-family: var(--display); margin: 0; line-height: 1.1; }
 .sidebar { border-right: 2px solid var(--line); background: var(--paper); position: sticky; top: 66px; height: calc(100vh - 66px); overflow: auto; }
 .sidebar-head { position: sticky; top: 0; background: var(--paper); padding: 12px; border-bottom: 1px solid var(--line); z-index: 1; }
 .sidebar-head input { width: 100%; padding: 9px 12px; border: 2px solid var(--line); border-radius: 12px; }
+.side-link { display: block; margin-bottom: 10px; padding: 10px 12px; border-radius: 12px; background: var(--brand); color: var(--brand-ink); font-weight: 700; text-align: center; text-decoration: none; }
 .rule-list { padding: 6px 10px 40px; }
 .rule-group-title { font-family: var(--display); font-size: 15px; color: var(--muted); margin: 14px 6px 4px; }
 .rule-btn {

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Read Aloud Check 朗讀檢查</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="read-aloud.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">🎤</span>
+      <div>
+        <p class="eyebrow">Jennifer Phonics</p>
+        <h1>Read Aloud Check 朗讀檢查</h1>
+      </div>
+    </div>
+    <a class="ra-back" href="index.html">◀ Phonics</a>
+  </header>
+
+  <main class="ra-page">
+    <nav id="passageTabs" class="ra-tabs" aria-label="Passages"></nav>
+
+    <section class="ra-card">
+      <div class="ra-title">
+        <div>
+          <h2 id="passageTitle"></h2>
+          <p id="passageZh" class="muted"></p>
+        </div>
+        <button id="hearAll" type="button">🔊 Hear it all 聽全文</button>
+      </div>
+      <div class="ra-tools">
+        <span class="ra-legend"><span class="v-short">short 短母音</span> <span class="v-long">long 長母音</span></span>
+        <label class="toggle"><input type="checkbox" id="optVowels" checked> 母音標色</label>
+        <label class="toggle" id="zhToggle"><input type="checkbox" id="optZh" checked> 中文</label>
+        <label class="toggle ra-hover"><input type="checkbox" id="optHover" checked> 🖱️ 滑鼠移到單字就朗讀（先點一下頁面）</label>
+      </div>
+      <p id="micNote" class="ra-note" hidden></p>
+      <ol id="sentences" class="ra-list"></ol>
+    </section>
+
+    <section class="ra-card">
+      <div class="ra-title">
+        <div>
+          <h2>Read the whole passage 朗讀全文</h2>
+          <p class="muted">按下錄音，從第一句唸到最後一句，唸完按停止。</p>
+        </div>
+        <button id="recAll" type="button" class="primary">🎤 Start 開始</button>
+      </div>
+      <div id="allResult" class="ra-result" aria-live="polite"></div>
+    </section>
+
+    <p class="ra-foot">這個檢查是看電腦有沒有聽懂每個單字，不是專業的發音評分。安靜的地方、靠近麥克風，結果會比較準。</p>
+  </main>
+
+  <script src="read-aloud-data.js"></script>
+  <script src="read-aloud.js"></script>
+</body>
+</html>
