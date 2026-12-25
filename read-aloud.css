@@ -10,6 +10,13 @@
 .ra-tabs .icon { font-size: 28px; }
 .ra-tabs small { color: var(--muted); font-weight: 400; }
 
+.ra-mine { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 16px; }
+.ra-mine p { margin: 0; }
+.ra-mine p:empty { display: none; }
+.ra-open { position: relative; overflow: hidden; border: 2px solid var(--line); border-radius: 12px; padding: 8px 14px; background: var(--paper); font-weight: 700; cursor: pointer; }
+.ra-open:hover, .ra-open:focus-within { border-color: var(--brand); }
+.ra-open input { position: absolute; inset: 0; opacity: 0; font-size: 0; cursor: pointer; }
+
 .ra-card { background: var(--paper); border: 2px solid var(--line); border-radius: var(--radius); padding: 18px; }
 .ra-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
 .ra-title h2 { font-size: 28px; }

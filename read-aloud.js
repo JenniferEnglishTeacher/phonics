@@ -19,6 +19,23 @@ function vowelHtml(word) {
     return kind ? `<span class="v-${kind}">${letters}</span>` : letters;
   }).join("");
 }
+
+/* ---------- the reader's own stories: opened from a file, kept only in this browser, never uploaded ---------- */
+const SITE_PASSAGES = [...READ_ALOUD_PASSAGES], SITE_NAMES = [...READ_ALOUD_NAMES];
+function validStories(d) {
+  const text = v => typeof v === "string";
+  return !!d && Array.isArray(d.passages) && d.passages.length > 0 && Array.isArray(d.names) && d.names.every(text) && text(d.marks) &&
+    d.passages.every(p => p && /^[\w-]+$/.test(p.id) && text(p.icon) && text(p.title) && Array.isArray(p.sentences) && p.sentences.length > 0 &&
+      p.sentences.every(s => Array.isArray(s) && text(s[0]) && /[A-Za-z]/.test(s[0])));
+}
+function useStories(d) {
+  const mine = d ? d.passages.filter(p => !SITE_PASSAGES.some(s => s.id === p.id)) : [];
+  READ_ALOUD_PASSAGES.splice(0, Infinity, ...mine, ...SITE_PASSAGES);
+  READ_ALOUD_NAMES.splice(0, Infinity, ...SITE_NAMES, ...(d ? d.names : []));
+  if (d) for (const m of d.marks.trim().split(/\s+/)) { const k = m.replace(/[()[\]]/g, "").toLowerCase(); if (!MARKS.has(k)) MARKS.set(k, m); }
+}
+{ const saved = store.get("readMine", null); if (validStories(saved)) useStories(saved); }
+
 const WORD = /[A-Za-z][A-Za-z']*/g;
 const wordsOf = text => text.match(WORD) || [];
 function sentenceHtml(text) {
@@ -143,7 +160,7 @@ const doneCount = p => p.sentences.filter((s, i) => best(p)[i] >= PASS).length;
 function renderTabs() {
   $("#passageTabs").innerHTML = READ_ALOUD_PASSAGES.map(p => `
     <button type="button" data-id="${p.id}" aria-current="${p === passage}">
-      <span class="icon" aria-hidden="true">${p.icon}</span>${esc(p.title)}
+      <span class="icon" aria-hidden="true">${esc(p.icon)}</span>${esc(p.title)}
       <small>⭐ ${doneCount(p)} / ${p.sentences.length}</small>
     </button>`).join("");
 }
@@ -236,6 +253,27 @@ document.addEventListener("pointerover", e => {
   }, 220);
 });
 document.addEventListener("pointerout", e => { const t = e.target.closest(".w, [data-act='hear']"); if (t && !t.contains(e.relatedTarget)) clearTimeout(hoverTimer); });
+
+function showStories(d) {
+  stopEverything();
+  useStories(d);
+  passage = READ_ALOUD_PASSAGES[0];
+  history.replaceState(null, "", "#" + passage.id);
+  $("#removeStories").hidden = !d;
+  renderTabs(); renderPassage();
+}
+$("#removeStories").hidden = READ_ALOUD_PASSAGES.length === SITE_PASSAGES.length;
+$("#storyFile").addEventListener("change", async e => {
+  const file = e.target.files[0], note = $("#storyNote");
+  if (!file) return;
+  let d = null;
+  try { d = JSON.parse(await file.text()); } catch {}
+  e.target.value = "";
+  if (!validStories(d)) { note.textContent = "這個檔案不是課文檔，請選 Jacob_My_Stories.json。"; return; }
+  note.textContent = "";
+  store.set("readMine", d); showStories(d);
+});
+$("#removeStories").addEventListener("click", () => { store.set("readMine", null); showStories(null); });
 
 function bindOption(id, key, apply) {
   const box = $(id);
